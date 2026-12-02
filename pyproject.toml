@@ -1,0 +1,57 @@
+[project]
+name = "app-template"
+version = "0.1.0"
+description = "Reusable FastAPI + Postgres backend template for data, ML and AI projects."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+# Pisos conferidos no PyPI na criação do template; as versões exatas ficam no uv.lock.
+dependencies = [
+    "fastapi>=0.165",
+    "uvicorn[standard]>=0.55",
+    "pydantic>=2.14",
+    "pydantic-settings>=2.16",
+    "sqlalchemy>=2.1",
+    "alembic>=1.20",
+    "psycopg[binary]>=3.3",
+    "python-multipart>=0.0.34",
+]
+
+[project.optional-dependencies]
+ml = [
+    "scikit-learn>=1.9",
+    "pandas>=3.1",
+    "numpy>=2.5",
+    "joblib>=1.6",
+]
+llm = [
+    "anthropic>=2.16,<3",
+    "openai>=3.62,<4",
+    "jsonschema>=4.26",
+]
+bot = [
+    "python-telegram-bot>=22.8,<23",
+]
+dev = [
+    "pytest>=9.2",
+    "httpx>=0.28,<0.29",  # o python-telegram-bot 22.x exige httpx < 0.29
+    "ruff>=0.17",
+    "pre-commit>=4.7",
+]
+
+[tool.uv]
+# A app não é empacotada/instalada; roda direto do código-fonte (`app.main:app`).
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["B008"]  # `Depends(...)` em argumento default é o padrão idiomático do FastAPI.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning:telegram.*"]

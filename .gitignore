@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Config e dados locais: nunca commitar segredos, dados reais ou artefatos de modelo
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.joblib
+*.pkl
+*.pickle
+data/
+models/
+
+# Editores / SO
+.idea/
+.vscode/
+.DS_Store

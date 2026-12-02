@@ -1,0 +1,37 @@
+# Desenvolvimento local: app + Postgres.
+#   docker compose up --build      (ou: make up)
+# Usa o .env se existir; DATABASE_URL sempre aponta para o serviço db.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    volumes:
+      # A partir do Postgres 18 a imagem guarda os dados em /var/lib/postgresql (subpasta por versão).
+      - pgdata:/var/lib/postgresql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: dev
+      DATABASE_URL: postgresql://app:app@db:5432/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
