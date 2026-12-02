@@ -10,7 +10,8 @@ os.environ.update(
     {
         "APP_ENV": "test",
         "APP_API_KEY": "test-key",
-        "DATABASE_URL": f"sqlite:///{_TMP / 'test.db'}",
+        # Set TEST_DATABASE_URL to run the suite against Postgres (e.g. the compose db).
+        "DATABASE_URL": os.environ.get("TEST_DATABASE_URL", f"sqlite:///{_TMP / 'test.db'}"),
         "LLM_PROVIDER": "mock",
         "LLM_MODEL": "mock",
         "TELEGRAM_BOT_TOKEN": "",
