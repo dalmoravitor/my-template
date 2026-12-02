@@ -33,7 +33,7 @@ class JsonFormatter(logging.Formatter):
             "msg": record.getMessage(),
             "request_id": getattr(record, "request_id", "-"),
         }
-        # Anything passed via `logger.info("...", extra={...})` is included as-is.
+        # Tudo o que vier em `logger.info("...", extra={...})` entra como está.
         payload.update({k: v for k, v in record.__dict__.items() if k not in _RESERVED})
         if record.exc_info:
             payload["exc"] = self.formatException(record.exc_info)
@@ -52,7 +52,7 @@ def setup_logging(level: str = "INFO", json_logs: bool = False) -> None:
     root = logging.getLogger()
     root.handlers[:] = [handler]
     root.setLevel(level.upper())
-    # Uvicorn's own access log duplicates our request log line.
+    # O access log do Uvicorn duplicaria a nossa linha de log por requisição.
     logging.getLogger("uvicorn.access").disabled = True
-    # httpx logs every request URL at INFO; the Telegram URL contains the bot token.
+    # O httpx loga cada URL em INFO; a URL do Telegram contém o token do bot.
     logging.getLogger("httpx").setLevel(logging.WARNING)

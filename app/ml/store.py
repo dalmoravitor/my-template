@@ -29,7 +29,7 @@ _pipeline_cache: OrderedDict[int, Pipeline] = OrderedDict()
 
 
 def save_dataset(db: Session, name: str, df: pd.DataFrame, profile: dict) -> Dataset:
-    # `to_json` converts NaN -> null and numpy types -> JSON numbers in one pass.
+    # `to_json` converte NaN -> null e tipos numpy -> números JSON de uma vez.
     records = json.loads(df.to_json(orient="records", date_format="iso"))
     dataset = Dataset(
         name=name,
@@ -84,7 +84,7 @@ def get_model(db: Session, model_id: int) -> MLModel:
 
 
 def list_models(db: Session) -> list[MLModel]:
-    # Do not load the (possibly large) artifact column for listings.
+    # Não carrega a coluna do artefato (pode ser grande) nas listagens.
     from sqlalchemy.orm import defer
 
     stmt = select(MLModel).options(defer(MLModel.artifact)).order_by(MLModel.id.desc())

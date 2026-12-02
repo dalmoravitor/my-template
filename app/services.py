@@ -63,8 +63,8 @@ def extract_from_text(
 
 
 # ---------- Data / ML ----------
-# The ML imports live inside the functions so the app still starts when the image is
-# built without the `ml` extra (see the Dockerfile EXTRAS build arg).
+# Os imports de ML ficam dentro das funções para a app subir mesmo quando a imagem é
+# gerada sem o extra `ml` (ver o build arg EXTRAS no Dockerfile).
 
 
 def upload_csv(db: Session, filename: str, content: bytes) -> Dataset:
@@ -122,6 +122,6 @@ def predict_records(
     missing = sorted({c for c in expected if not any(c in r for r in records)})
     if missing:
         raise AppError("missing_features", f"Records are missing columns: {missing}", 422)
-    # Unknown extra keys are ignored; a key absent from one record becomes NaN (imputed).
+    # Chaves desconhecidas são ignoradas; chave ausente num registro vira NaN (imputado).
     X = pd.DataFrame(records).reindex(columns=expected)
     return pipeline.predict(store.load_pipeline(model), model.task, X)

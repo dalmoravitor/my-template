@@ -1,5 +1,5 @@
-# Minimal hooks. Install once with: uv run pre-commit install
-# Uses the ruff installed in the project venv, so versions always match uv.lock.
+# Hooks mínimos. Instale uma vez com: uv run pre-commit install
+# Usa o ruff do venv do projeto, então a versão sempre bate com o uv.lock.
 repos:
   - repo: local
     hooks:

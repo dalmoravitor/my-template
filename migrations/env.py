@@ -9,7 +9,7 @@ import app.models  # noqa: F401  (registers the generic tables)
 from app.config import get_settings
 from app.db import Base
 
-# Import project-specific models here so autogenerate sees them, e.g.:
+# Importe aqui os modelos do projeto para o autogenerate enxergá-los, ex.:
 # import app.domain.models
 
 config = context.config
@@ -41,7 +41,7 @@ def run_migrations_online() -> None:
         context.configure(
             connection=connection,
             target_metadata=target_metadata,
-            # SQLite cannot ALTER most things; batch mode recreates tables instead.
+            # O SQLite não faz ALTER na maioria dos casos; o modo batch recria as tabelas.
             render_as_batch=connection.dialect.name == "sqlite",
         )
         with context.begin_transaction():

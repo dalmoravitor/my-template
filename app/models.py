@@ -12,7 +12,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
 
-# JSONB on Postgres, plain JSON on SQLite (dev/tests).
+# JSONB no Postgres, JSON simples no SQLite (dev/testes).
 JSONType = JSON().with_variant(JSONB(), "postgresql")
 
 

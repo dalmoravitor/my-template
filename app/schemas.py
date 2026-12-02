@@ -14,7 +14,7 @@ class ChatMessage(BaseModel):
 
 
 class CompleteRequest(BaseModel):
-    # Either a plain `prompt` or a full `messages` list.
+    # Ou um `prompt` simples, ou uma lista `messages` completa.
     prompt: str | None = None
     messages: list[ChatMessage] | None = None
     system: str | None = None
@@ -31,7 +31,7 @@ class CompleteResponse(BaseModel):
 
 class ExtractRequest(BaseModel):
     text: str = Field(min_length=1)
-    # Exactly one of these: a name from the schema registry, or an inline JSON Schema.
+    # Exatamente um dos dois: nome de um schema registrado ou um JSON Schema inline.
     schema_name: str | None = None
     json_schema: dict[str, Any] | None = None
     instructions: str | None = None

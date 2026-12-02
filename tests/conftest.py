@@ -10,7 +10,7 @@ os.environ.update(
     {
         "APP_ENV": "test",
         "APP_API_KEY": "test-key",
-        # Set TEST_DATABASE_URL to run the suite against Postgres (e.g. the compose db).
+        # Defina TEST_DATABASE_URL para rodar a suíte contra Postgres (ex.: o db do compose).
         "DATABASE_URL": os.environ.get("TEST_DATABASE_URL", f"sqlite:///{_TMP / 'test.db'}"),
         "LLM_PROVIDER": "mock",
         "LLM_MODEL": "mock",
@@ -39,7 +39,7 @@ def _create_tables():
 
 @pytest.fixture
 def client():
-    # The `with` block runs the app's lifespan (startup/shutdown).
+    # O bloco `with` executa o lifespan da app (startup/shutdown).
     with TestClient(app) as c:
         yield c
 

@@ -32,7 +32,7 @@ from app.llm.client import get_llm_client
 
 logger = logging.getLogger(__name__)
 
-MAX_REPLY = 3500  # Telegram caps messages at 4096 characters
+MAX_REPLY = 3500  # o Telegram limita mensagens a 4096 caracteres
 HELP = (
     "Hi! What I can do:\n"
     "- send any text: I answer with the LLM\n"
@@ -70,8 +70,8 @@ def guarded(handler):
     return wrapper
 
 
-# The service functions are synchronous (DB, sklearn, LLM SDKs), so they run in a
-# worker thread with `asyncio.to_thread` to keep the event loop (and the API) responsive.
+# Os serviços são síncronos (banco, sklearn, SDKs de LLM), então rodam numa thread com
+# `asyncio.to_thread` para não travar o event loop (e, com ele, a API).
 
 
 def _with_db(fn, *args):

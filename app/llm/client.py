@@ -102,7 +102,7 @@ def to_strict_schema(schema: dict) -> dict:
             if node.get("type") == "object" or "properties" in node:
                 node["additionalProperties"] = False
                 node["required"] = list(node.get("properties", {}).keys())
-            node.pop("default", None)  # not supported by strict mode
+            node.pop("default", None)  # não suportado no modo strict
             for value in node.values():
                 walk(value)
         elif isinstance(node, list):
@@ -134,7 +134,7 @@ class LLMClient:
         self.log_calls = log_calls
         self._sleep = sleep
 
-    # -- public API --
+    # -- API pública --
 
     def complete(
         self, messages: Messages, *, system: str | None = None, max_tokens: int | None = None
@@ -153,7 +153,7 @@ class LLMClient:
         self, messages: Messages, json_schema: dict, *, system: str | None = None
     ) -> dict:
         """Same as `extract`, for an arbitrary JSON Schema (validated with `jsonschema`)."""
-        import jsonschema  # part of the `llm` extra
+        import jsonschema  # faz parte do extra `llm`
 
         jsonschema.Draft202012Validator.check_schema(json_schema)
         validator = jsonschema.Draft202012Validator(json_schema)
@@ -168,16 +168,16 @@ class LLMClient:
         strict = to_strict_schema(json_schema)
         return self._extract_loop(normalize_messages(messages, system), strict, validate)
 
-    # -- internals --
+    # -- internos --
 
     def _extract_loop(self, msgs: list[dict[str, str]], json_schema: dict, parse: Callable):
         for attempt in range(VALIDATION_RETRIES + 1):
             result = self._call("extract", msgs, json_schema=json_schema)
             try:
                 return parse(result.text)
-            except (ValidationError, ValueError) as exc:  # JSONDecodeError is a ValueError
+            except (ValidationError, ValueError) as exc:  # JSONDecodeError é um ValueError
                 logger.warning("LLM output failed validation (attempt %d): %s", attempt + 1, exc)
-                # Show the model its own answer and the error, then ask again.
+                # Mostra ao modelo a própria resposta e o erro, e pede de novo.
                 msgs = [
                     *msgs,
                     {"role": "assistant", "content": result.text},
@@ -257,7 +257,7 @@ class LLMClient:
                 )
                 db.commit()
         except Exception:
-            # Logging must never break the actual request.
+            # O registro nunca pode quebrar a requisição em si.
             logger.exception("Could not record LLM call")
 
 

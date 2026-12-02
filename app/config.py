@@ -41,7 +41,7 @@ class Settings(BaseSettings):
 
     database_url: str = ""
 
-    # Comma-separated list, e.g. "https://myapp.com,http://localhost:3000". "*" allows all.
+    # Lista separada por vírgula, ex.: "https://meuapp.com,http://localhost:3000". "*" libera tudo.
     cors_origins: str = ""
     max_upload_mb: int = 10
 
@@ -53,11 +53,11 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     openai_api_key: str = ""
 
-    # Training guard rails: training is synchronous, so cap the dataset size.
+    # Limite de segurança: o treino é síncrono, então o tamanho do dataset é limitado.
     ml_max_train_rows: int = 200_000
 
     telegram_bot_token: str = ""
-    # Comma-separated Telegram user ids. Empty means "anyone can talk to the bot".
+    # IDs de usuários do Telegram separados por vírgula. Vazio = qualquer pessoa pode usar o bot.
     telegram_allowed_ids: str = ""
 
     @field_validator("database_url")

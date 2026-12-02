@@ -21,8 +21,8 @@ def _make_engine():
     settings = get_settings()
     kwargs: dict = {"pool_pre_ping": True}
     if settings.is_sqlite:
-        # SQLite connections are bound to the creating thread by default; FastAPI's
-        # thread pool needs them shared.
+        # Por padrão a conexão SQLite fica presa à thread que a criou; o thread pool
+        # do FastAPI precisa compartilhá-la.
         kwargs["connect_args"] = {"check_same_thread": False}
     return create_engine(settings.database_url, **kwargs)
 

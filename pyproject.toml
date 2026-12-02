@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Reusable FastAPI + Postgres backend template for data, ML and AI projects."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-# Floors were checked against PyPI when the template was created; exact versions live in uv.lock.
+# Pisos conferidos no PyPI na criação do template; as versões exatas ficam no uv.lock.
 dependencies = [
     "fastapi>=0.165",
     "uvicorn[standard]>=0.55",
@@ -33,13 +33,13 @@ bot = [
 ]
 dev = [
     "pytest>=9.2",
-    "httpx>=0.28,<0.29",  # python-telegram-bot 22.x caps httpx below 0.29,
+    "httpx>=0.28,<0.29",  # o python-telegram-bot 22.x exige httpx < 0.29
     "ruff>=0.17",
     "pre-commit>=4.7",
 ]
 
 [tool.uv]
-# The app is not packaged/installed; it runs from the source tree (`app.main:app`).
+# A app não é empacotada/instalada; roda direto do código-fonte (`app.main:app`).
 package = false
 
 [tool.ruff]
@@ -49,7 +49,7 @@ extend-exclude = ["migrations/versions"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
-ignore = ["B008"]  # FastAPI's `Depends(...)` in default args is the idiomatic pattern.
+ignore = ["B008"]  # `Depends(...)` em argumento default é o padrão idiomático do FastAPI.
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

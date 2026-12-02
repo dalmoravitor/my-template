@@ -24,7 +24,7 @@ def test_profile():
 
 def test_imbalanced_classification_pipeline():
     df = make_classification_frame()
-    assert df["churn"].mean() < 0.3  # really imbalanced
+    assert df["churn"].mean() < 0.3  # desbalanceado de fato
     result = train_and_compare(df, "churn")
     assert result.task == "classification"
     assert set(result.results) == {
@@ -36,7 +36,7 @@ def test_imbalanced_classification_pipeline():
     best = result.results[result.best_name]
     for key in ("accuracy", "f1_macro", "roc_auc", "pr_auc", "confusion_matrix"):
         assert key in best
-    # Balanced models must beat the majority-class baseline on macro F1.
+    # Modelos balanceados precisam superar o baseline de classe majoritária no F1 macro.
     assert best["f1_macro"] > result.results["baseline"]["f1_macro"]
     assert result.best_name != "baseline"
     assert result.feature_importance and "feature" in result.feature_importance[0]
@@ -62,7 +62,7 @@ def test_artifact_roundtrip_predicts_with_unseen_category():
     df = make_classification_frame(200)
     result = train_and_compare(df, "churn")
 
-    class Fake:  # quacks like an MLModel row
+    class Fake:  # se comporta como uma linha de MLModel
         id = -1
         artifact = serialize_pipeline(result.pipeline)
 
@@ -119,7 +119,7 @@ def test_upload_train_predict_end_to_end(client, auth):
 
 
 def test_upload_rejects_large_file(client, auth):
-    big = b"a,b\n" + b"1,2\n" * 400_000  # > MAX_UPLOAD_MB=1 in tests
+    big = b"a,b\n" + b"1,2\n" * 400_000  # > MAX_UPLOAD_MB=1 nos testes
     r = client.post("/data/upload", files={"file": ("big.csv", big, "text/csv")}, headers=auth)
     assert r.status_code == 413
     assert r.json()["error"]["code"] == "file_too_large"

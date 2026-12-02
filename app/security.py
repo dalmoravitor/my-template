@@ -11,8 +11,8 @@ from app.errors import AppError
 
 logger = logging.getLogger(__name__)
 
-# `auto_error=False` lets us return our own JSON error instead of FastAPI's default.
-# Declaring it with `Security(...)` also makes the "Authorize" button appear in /docs.
+# `auto_error=False` permite devolver nosso próprio erro JSON em vez do padrão do FastAPI.
+# Declarar com `Security(...)` também faz o botão "Authorize" aparecer em /docs.
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
 
@@ -33,7 +33,7 @@ def require_api_key(
     """
     if not settings.app_api_key:
         if settings.is_dev:
-            return  # Open in dev only; a warning is logged at startup.
+            return  # Aberto só em dev; um aviso é logado na inicialização.
         raise AppError("auth_not_configured", "APP_API_KEY is not set on the server.", 503)
     if not is_valid_api_key(api_key, settings.app_api_key):
         raise AppError("unauthorized", "Missing or invalid X-API-Key header.", 401)

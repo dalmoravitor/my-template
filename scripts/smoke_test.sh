@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Smoke test against a running instance (local, Docker or Railway).
+# Smoke test contra uma instância no ar (local, Docker ou Railway).
 #
-#   API_KEY=... ./scripts/smoke_test.sh https://your-app.up.railway.app
+#   API_KEY=... ./scripts/smoke_test.sh https://seu-app.up.railway.app
 #
-# Checks: /health, /ready, auth, /llm/extract, CSV upload, training and prediction.
-# Uses the bundled synthetic CSV (scripts/sample_data.csv). Requires curl and python3.
-# Note: /llm/extract calls the configured LLM provider (costs a few tokens if real).
+# Verifica: /health, /ready, autenticação, /llm/extract, upload de CSV, treino e previsão.
+# Usa o CSV sintético do repositório (scripts/sample_data.csv). Requer curl e python3.
+# Atenção: /llm/extract chama o provider configurado (gasta alguns tokens se for real).
 set -euo pipefail
 
 BASE_URL="${1:-${BASE_URL:-http://localhost:8000}}"
@@ -18,7 +18,7 @@ ok()   { echo "  ok   $1"; PASS=$((PASS + 1)); }
 fail() { echo "  FAIL $1"; echo "$2" | head -c 600; echo; exit 1; }
 json() { python3 -c "import json,sys; d=json.load(sys.stdin); print($1)"; }
 
-# call METHOD PATH [curl args...] -> sets BODY and CODE
+# call METODO CAMINHO [args do curl...] -> preenche BODY e CODE
 call() {
     local method="$1" path="$2"; shift 2
     local out

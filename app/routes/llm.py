@@ -6,7 +6,7 @@ from app.llm.registry import SCHEMAS
 from app.schemas import CompleteRequest, CompleteResponse, ExtractRequest, ExtractResponse
 from app.security import require_api_key
 
-# `dependencies=[...]` applies the API key check to every route in this router.
+# `dependencies=[...]` aplica a checagem de API key a todas as rotas deste router.
 router = APIRouter(prefix="/llm", tags=["llm"], dependencies=[Depends(require_api_key)])
 
 
@@ -18,7 +18,7 @@ def list_schemas() -> dict:
 
 @router.post("/complete", response_model=CompleteResponse)
 def complete(req: CompleteRequest, llm: LLMClient = Depends(get_llm_client)):
-    # `llm` is injected by FastAPI by calling get_llm_client(); tests override it.
+    # O FastAPI injeta `llm` chamando get_llm_client(); os testes substituem essa função.
     messages = [m.model_dump() for m in req.messages] if req.messages else None
     result = services.complete_text(llm, req.prompt, messages, req.system, req.max_tokens)
     return CompleteResponse(

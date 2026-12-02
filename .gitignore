@@ -6,7 +6,7 @@ __pycache__/
 .ruff_cache/
 *.egg-info/
 
-# Local config and data: never commit secrets, real data or model artifacts
+# Config e dados locais: nunca commitar segredos, dados reais ou artefatos de modelo
 .env
 .env.*
 !.env.example
@@ -18,7 +18,7 @@ __pycache__/
 data/
 models/
 
-# Editors / OS
+# Editores / SO
 .idea/
 .vscode/
 .DS_Store

@@ -36,7 +36,7 @@ def test_extract_retries_on_invalid_output():
     provider = MockProvider(invalid_outputs=2)
     person = make_client(provider).extract("Ana, 30", Person)
     assert isinstance(person, Person)
-    assert provider.calls == 3  # 2 invalid + 1 valid
+    assert provider.calls == 3  # 2 inválidas + 1 válida
 
 
 def test_extract_gives_up_after_two_retries():

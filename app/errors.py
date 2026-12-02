@@ -40,7 +40,7 @@ def register_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     async def _validation_error(_: Request, exc: RequestValidationError):
-        # Keep only location + message; the raw input may be large or sensitive.
+        # Só local + mensagem; a entrada bruta pode ser grande ou sensível.
         details = [{"loc": list(e["loc"]), "msg": e["msg"]} for e in exc.errors()]
         return JSONResponse(
             error_body("validation_error", "Invalid request.", details), status_code=422

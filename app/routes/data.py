@@ -19,8 +19,8 @@ def upload(
     settings: Settings = Depends(get_settings),
 ):
     """Upload a CSV (multipart field `file`). Returns the dataset id and its profile."""
-    # Read at most limit+1 bytes: enough to detect an oversized file without
-    # loading all of it into memory.
+    # Lê no máximo limite+1 bytes: suficiente para detectar arquivo grande demais
+    # sem carregá-lo inteiro na memória.
     content = file.file.read(settings.max_upload_bytes + 1)
     if len(content) > settings.max_upload_bytes:
         raise AppError("file_too_large", f"Max upload size is {settings.max_upload_mb} MB.", 413)

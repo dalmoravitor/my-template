@@ -21,7 +21,7 @@ from app.logging import request_id_var, setup_logging
 from app.routes import health, llm
 
 STATIC_DIR = Path(__file__).parent / "static"
-# The image can be built without the `ml` extra; then the data/ML routes are skipped.
+# A imagem pode ser gerada sem o extra `ml`; nesse caso as rotas de dados/ML ficam de fora.
 ML_AVAILABLE = all(importlib.util.find_spec(m) for m in ("sklearn", "pandas", "joblib"))
 logger = logging.getLogger("app")
 
@@ -54,10 +54,10 @@ async def lifespan(app: FastAPI):
 
             bot = await start_bot(settings)
         except Exception:
-            # A bad token or missing `bot` extra must not take the API down.
+            # Token inválido ou extra `bot` ausente não podem derrubar a API.
             logger.exception("Telegram bot failed to start; continuing without it")
 
-    yield  # the application serves requests here
+    yield  # aqui a aplicação atende as requisições
 
     if bot is not None:
         from app.bots.telegram import stop_bot
@@ -86,7 +86,7 @@ def create_app() -> FastAPI:
         rid = request.headers.get("X-Request-ID") or uuid.uuid4().hex[:16]
         token = request_id_var.set(rid)
         start = time.perf_counter()
-        # Unhandled exceptions propagate to the global handler (see app/errors.py).
+        # Exceções não tratadas sobem até o handler global (ver app/errors.py).
         response = await call_next(request)
         elapsed_ms = round((time.perf_counter() - start) * 1000, 1)
         response.headers["X-Request-ID"] = rid

@@ -45,7 +45,7 @@ class MockProvider:
 def example_from_schema(schema: dict, root: dict | None = None) -> Any:
     """Return a deterministic value that validates against a (simple) JSON Schema."""
     root = root or schema
-    if "$ref" in schema:  # only local refs such as "#/$defs/Item"
+    if "$ref" in schema:  # só refs locais, como "#/$defs/Item"
         node: Any = root
         for part in schema["$ref"].lstrip("#/").split("/"):
             node = node[part]

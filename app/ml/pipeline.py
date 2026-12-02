@@ -139,7 +139,7 @@ def build_preprocessor(X: pd.DataFrame) -> tuple[Pipeline, list[str], list[str]]
                             OneHotEncoder(
                                 handle_unknown="infrequent_if_exist",
                                 max_categories=20,
-                                sparse_output=False,  # HistGradientBoosting needs dense input
+                                sparse_output=False,  # HistGradientBoosting exige matriz densa
                             ),
                         ),
                     ]
@@ -230,7 +230,7 @@ def train_and_compare(df: pd.DataFrame, target: str) -> TrainResult:
 
     y = df[target]
     X = df.drop(columns=[target])
-    X = X.loc[:, X.notna().any()]  # drop fully empty columns
+    X = X.loc[:, X.notna().any()]  # remove colunas totalmente vazias
     if X.shape[1] == 0:
         raise AppError("no_features", "The dataset has no usable feature columns.", 422)
     if y.nunique() < 2:
@@ -240,7 +240,7 @@ def train_and_compare(df: pd.DataFrame, target: str) -> TrainResult:
     classes = sorted(y.unique().tolist(), key=str) if task == "classification" else None
     stratify = None
     if task == "classification" and y.value_counts().min() >= 2:
-        stratify = y  # keep class proportions in train and test
+        stratify = y  # mantém a proporção das classes no treino e no teste
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=TEST_SIZE, random_state=RANDOM_STATE, stratify=stratify
     )
@@ -252,7 +252,7 @@ def train_and_compare(df: pd.DataFrame, target: str) -> TrainResult:
         pipe = Pipeline([("pre", clone(pre)), ("model", estimator)])
         try:
             pipe.fit(X_train, y_train)
-        except Exception as exc:  # one failing model must not abort the comparison
+        except Exception as exc:  # um modelo com erro não aborta a comparação
             logger.warning("Model %s failed: %s", name, exc)
             results[name] = {"error": str(exc)[:300]}
             continue
@@ -273,7 +273,8 @@ def train_and_compare(df: pd.DataFrame, target: str) -> TrainResult:
 
     importance = _feature_importance(fitted[best_name], X_test, y_test, scoring)
 
-    # Final artifact: same pipeline refit on all rows (test metrics above stay honest).
+    # Artefato final: mesmo pipeline re-treinado com todas as linhas (as métricas de teste
+    # acima continuam honestas, pois vieram do hold-out).
     final = Pipeline([("pre", clone(pre)), ("model", clone(candidate_models(task)[best_name]))])
     final.fit(X, y)
 

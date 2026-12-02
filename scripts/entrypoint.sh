@@ -1,6 +1,6 @@
 #!/bin/sh
-# Container entrypoint: apply migrations, then start the server.
-# Same command locally (`make docker-run`), in docker compose and on Railway.
+# Entrypoint do container: aplica as migrations e inicia o servidor.
+# O mesmo comando roda no docker compose, num `docker run` e na Railway.
 set -e
 
 if [ "${APP_ENV:-prod}" = "prod" ] && [ -z "${DATABASE_URL:-}" ]; then
@@ -11,8 +11,8 @@ fi
 echo "Applying database migrations..."
 alembic upgrade head
 
-# One process. Increase with WEB_CONCURRENCY only if the Telegram bot is disabled
-# (Telegram allows a single poller per token). See docs/DECISIONS.md.
+# Um processo. Aumente com WEB_CONCURRENCY só se o bot do Telegram estiver desligado
+# (o Telegram aceita um único poller por token). Ver docs/DECISIONS.md.
 echo "Starting server on 0.0.0.0:${PORT:-8000}"
 exec uvicorn app.main:app \
     --host 0.0.0.0 \

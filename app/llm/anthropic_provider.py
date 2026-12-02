@@ -13,10 +13,10 @@ class AnthropicProvider:
     def __init__(self, api_key: str, timeout: float):
         if not api_key:
             raise LLMError("llm_not_configured", "ANTHROPIC_API_KEY is not set.", 503)
-        import anthropic  # imported lazily: only needed when this provider is selected
+        import anthropic  # import tardio: só é necessário se este provider for o escolhido
 
         self._sdk = anthropic
-        # Retries are handled by LLMClient, so the SDK's own retries are disabled.
+        # Os retries ficam no LLMClient, por isso os do próprio SDK estão desligados.
         self.client = anthropic.Anthropic(api_key=api_key, timeout=timeout, max_retries=0)
 
     def generate(
@@ -44,7 +44,7 @@ class AnthropicProvider:
         return LLMResult(text, resp.usage.input_tokens, resp.usage.output_tokens)
 
     def is_retryable(self, exc: Exception) -> bool:
-        if isinstance(exc, self._sdk.APIConnectionError):  # includes timeouts
+        if isinstance(exc, self._sdk.APIConnectionError):  # inclui timeouts
             return True
         if isinstance(exc, self._sdk.APIStatusError):
             return exc.status_code == 429 or exc.status_code >= 500
