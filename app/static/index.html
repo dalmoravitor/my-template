@@ -1,1 +1,230 @@
-<!doctype html><html><body><p>app-template</p></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App Console</title>
+<style>
+  :root { --bg:#f7f7f8; --card:#fff; --fg:#1d1d1f; --muted:#6b6b76; --line:#e3e3e8; --accent:#2f5bea; --bad:#c62828; --ok:#2e7d32; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#151517; --card:#1f1f23; --fg:#ececf0; --muted:#9a9aa6; --line:#33333a; --accent:#7b9bff; --bad:#ef7a7a; --ok:#7bc67e; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width: 860px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.3rem; margin: 8px 0 4px; }
+  h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  p.lead { color: var(--muted); margin: 0 0 16px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+  label { display:block; font-size: .85rem; color: var(--muted); margin: 8px 0 4px; }
+  input, select, textarea, button { font: inherit; width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+  textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; }
+  button { background: var(--accent); color: #fff; border: 0; cursor: pointer; margin-top: 10px; font-weight: 600; }
+  button:disabled { opacity: .5; cursor: wait; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row > * { flex: 1 1 200px; }
+  pre { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow-x: auto; font-size: .8rem; margin: 10px 0 0; white-space: pre-wrap; word-break: break-word; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin-top: 10px; font-size: .85rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.best td { font-weight: 700; }
+  .err { color: var(--bad); }
+  .ok { color: var(--ok); }
+  .muted { color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>App Console</h1>
+  <p class="lead">Try the API from your browser. Full reference at <a href="/docs">/docs</a>.</p>
+
+  <section>
+    <h2>API key</h2>
+    <label for="key">X-API-Key (kept in memory only, lost on reload)</label>
+    <input id="key" type="password" autocomplete="off" placeholder="APP_API_KEY">
+    <div id="status" class="muted" style="margin-top:8px">Checking server…</div>
+  </section>
+
+  <section>
+    <h2>LLM extract</h2>
+    <label for="extract-text">Text</label>
+    <textarea id="extract-text">Maria Silva (maria@example.com) works at Acme Corp and asked for a demo.</textarea>
+    <div class="row">
+      <div>
+        <label for="schema-name">Registered schema</label>
+        <select id="schema-name"><option value="">(use JSON Schema below)</option></select>
+      </div>
+    </div>
+    <label for="json-schema">…or an inline JSON Schema</label>
+    <textarea id="json-schema">{"type":"object","properties":{"name":{"type":"string"},"email":{"type":"string"}}}</textarea>
+    <button id="extract-btn">Extract</button>
+    <pre id="extract-out" hidden></pre>
+  </section>
+
+  <section>
+    <h2>Train a model from a CSV</h2>
+    <label for="csv">CSV file</label>
+    <input id="csv" type="file" accept=".csv,text/csv">
+    <button id="upload-btn">Upload</button>
+    <div id="upload-out" class="muted"></div>
+    <div id="train-box" hidden>
+      <label for="target">Target column</label>
+      <select id="target"></select>
+      <button id="train-btn">Train and compare</button>
+    </div>
+    <div id="train-out"></div>
+  </section>
+
+  <section>
+    <h2>Predict</h2>
+    <div class="row">
+      <div>
+        <label for="model-id">Model</label>
+        <select id="model-id"></select>
+      </div>
+    </div>
+    <label for="records">Records (JSON list)</label>
+    <textarea id="records">[{"age": 42, "income": 3500, "plan": "basic", "region": "north"}]</textarea>
+    <button id="predict-btn">Predict</button>
+    <pre id="predict-out" hidden></pre>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let apiKey = "";
+let dataset = null;
+$("key").addEventListener("input", (e) => { apiKey = e.target.value.trim(); refreshLists(); });
+
+async function api(path, options = {}) {
+  const headers = Object.assign({}, options.headers || {});
+  if (apiKey) headers["X-API-Key"] = apiKey;
+  if (options.json !== undefined) {
+    headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(options.json);
+  }
+  const res = await fetch(path, { method: options.method || "GET", headers, body: options.body });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = body.error || {};
+    throw new Error(`${res.status} ${err.code || ""}: ${err.message || res.statusText}`);
+  }
+  return body;
+}
+
+function show(el, value, isError = false) {
+  el.hidden = false;
+  el.className = isError ? "err" : (el.tagName === "PRE" ? "" : "muted");
+  el.textContent = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+}
+
+async function busy(btn, fn) {
+  btn.disabled = true;
+  try { await fn(); } finally { btn.disabled = false; }
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+async function checkStatus() {
+  try {
+    await api("/ready");
+    $("status").innerHTML = '<span class="ok">Server ready</span>';
+  } catch (e) {
+    $("status").innerHTML = `<span class="err">${esc(e.message)}</span>`;
+  }
+}
+
+async function refreshLists() {
+  try {
+    const schemas = await api("/llm/schemas");
+    const sel = $("schema-name"), current = sel.value;
+    sel.innerHTML = '<option value="">(use JSON Schema below)</option>' +
+      Object.keys(schemas).map((n) => `<option>${esc(n)}</option>`).join("");
+    sel.value = current;
+  } catch (_) { /* probably missing key */ }
+  try {
+    const models = await api("/ml/models");
+    $("model-id").innerHTML = models.map((m) =>
+      `<option value="${m.id}">#${m.id} ${esc(m.name)} (${esc(m.algorithm)})</option>`).join("");
+  } catch (_) { /* ML disabled or missing key */ }
+}
+
+$("extract-btn").onclick = () => busy($("extract-btn"), async () => {
+  const payload = { text: $("extract-text").value };
+  if ($("schema-name").value) payload.schema_name = $("schema-name").value;
+  else {
+    try { payload.json_schema = JSON.parse($("json-schema").value); }
+    catch (e) { return show($("extract-out"), "Invalid JSON Schema: " + e.message, true); }
+  }
+  try { show($("extract-out"), await api("/llm/extract", { method: "POST", json: payload })); }
+  catch (e) { show($("extract-out"), e.message, true); }
+});
+
+$("upload-btn").onclick = () => busy($("upload-btn"), async () => {
+  const file = $("csv").files[0];
+  if (!file) return show($("upload-out"), "Choose a CSV file first.", true);
+  const form = new FormData();
+  form.append("file", file);
+  try {
+    dataset = await api("/data/upload", { method: "POST", body: form });
+    const cols = dataset.profile.columns;
+    show($("upload-out"), `Dataset #${dataset.id}: ${dataset.n_rows} rows, ${cols.length} columns ` +
+      `(${cols.map((c) => `${c.name}:${c.dtype}${c.n_missing ? `, ${c.n_missing} missing` : ""}`).join(" | ")})`);
+    $("target").innerHTML = cols.map((c) => `<option>${esc(c.name)}</option>`).join("");
+    $("target").value = cols[cols.length - 1].name;
+    $("train-box").hidden = false;
+  } catch (e) { show($("upload-out"), e.message, true); }
+});
+
+$("train-btn").onclick = () => busy($("train-btn"), async () => {
+  const out = $("train-out");
+  out.innerHTML = '<p class="muted">Training… (this runs synchronously)</p>';
+  try {
+    const model = await api("/ml/train", { method: "POST", json: { dataset_id: dataset.id, target: $("target").value } });
+    out.innerHTML = metricsTable(model);
+    await refreshLists();
+    $("model-id").value = model.id;
+    // Pre-fill the prediction form with the first row's feature names.
+    const example = {};
+    Object.keys(model.feature_columns).forEach((c) => (example[c] = null));
+    $("records").value = JSON.stringify([example], null, 1);
+  } catch (e) { out.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+});
+
+function metricsTable(model) {
+  const models = model.metrics.models;
+  const keys = model.task === "classification"
+    ? ["accuracy", "f1_macro", "roc_auc", "pr_auc"]
+    : ["mae", "rmse", "r2"];
+  const rows = Object.entries(models).map(([name, m]) => {
+    const cls = name === model.algorithm ? ' class="best"' : "";
+    const cells = keys.map((k) => `<td class="num">${m[k] === undefined ? "–" : Number(m[k]).toFixed(3)}</td>`).join("");
+    return `<tr${cls}><td>${esc(name)}${m.error ? " (failed)" : ""}</td>${cells}</tr>`;
+  }).join("");
+  const imp = (model.metrics.feature_importance || []).slice(0, 8)
+    .map((f) => `${esc(f.feature)}: ${f.importance.toFixed(3)}`).join(" · ");
+  return `<p class="muted">Model #${model.id} saved · task: ${esc(model.task)} · best: <b>${esc(model.algorithm)}</b></p>
+    <div class="table-wrap"><table><thead><tr><th>model</th>${keys.map((k) => `<th>${k}</th>`).join("")}</tr></thead>
+    <tbody>${rows}</tbody></table></div>
+    ${imp ? `<p class="muted">Permutation importance: ${imp}</p>` : ""}`;
+}
+
+$("predict-btn").onclick = () => busy($("predict-btn"), async () => {
+  let records;
+  try { records = JSON.parse($("records").value); }
+  catch (e) { return show($("predict-out"), "Invalid JSON: " + e.message, true); }
+  if (!Array.isArray(records)) records = [records];
+  try {
+    show($("predict-out"), await api("/ml/predict", { method: "POST", json: { model_id: Number($("model-id").value), records } }));
+  } catch (e) { show($("predict-out"), e.message, true); }
+});
+
+checkStatus();
+refreshLists();
+</script>
+</body>
+</html>
