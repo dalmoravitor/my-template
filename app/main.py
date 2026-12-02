@@ -13,10 +13,11 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
+from app import domain
 from app.config import get_settings
 from app.errors import register_error_handlers
 from app.logging import request_id_var, setup_logging
-from app.routes import health
+from app.routes import health, llm
 
 STATIC_DIR = Path(__file__).parent / "static"
 logger = logging.getLogger("app")
@@ -83,6 +84,9 @@ def create_app() -> FastAPI:
 
     register_error_handlers(app)
     app.include_router(health.router)
+    app.include_router(llm.router)
+    for router in domain.routers:
+        app.include_router(router)
 
     @app.get("/", include_in_schema=False)
     def index():
