@@ -3,6 +3,7 @@
 Run locally with `make run` (uvicorn with reload) or `uv run uvicorn app.main:app`.
 """
 
+import importlib.util
 import logging
 import time
 import uuid
@@ -20,6 +21,8 @@ from app.logging import request_id_var, setup_logging
 from app.routes import health, llm
 
 STATIC_DIR = Path(__file__).parent / "static"
+# The image can be built without the `ml` extra; then the data/ML routes are skipped.
+ML_AVAILABLE = all(importlib.util.find_spec(m) for m in ("sklearn", "pandas", "joblib"))
 logger = logging.getLogger("app")
 
 
@@ -85,6 +88,13 @@ def create_app() -> FastAPI:
     register_error_handlers(app)
     app.include_router(health.router)
     app.include_router(llm.router)
+    if ML_AVAILABLE:
+        from app.routes import data, ml
+
+        app.include_router(data.router)
+        app.include_router(ml.router)
+    else:
+        logger.info("ML extra not installed: /data and /ml routes are disabled.")
     for router in domain.routers:
         app.include_router(router)
 
