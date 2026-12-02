@@ -46,7 +46,23 @@ async def lifespan(app: FastAPI):
         settings.llm_provider,
         settings.llm_model,
     )
-    yield
+
+    bot = None
+    if settings.telegram_bot_token:
+        try:
+            from app.bots.telegram import start_bot
+
+            bot = await start_bot(settings)
+        except Exception:
+            # A bad token or missing `bot` extra must not take the API down.
+            logger.exception("Telegram bot failed to start; continuing without it")
+
+    yield  # the application serves requests here
+
+    if bot is not None:
+        from app.bots.telegram import stop_bot
+
+        await stop_bot(bot)
     logger.info("Shutdown complete")
 
 
